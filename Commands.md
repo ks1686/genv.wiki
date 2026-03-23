@@ -4,26 +4,26 @@
 
 | Command                  | Description                                                           |
 | ------------------------ | --------------------------------------------------------------------- |
-| `gpm add <id> [flags]`   | Add package to spec and install it now                                |
-| `gpm remove <id>`        | Remove package from spec and uninstall it now (alias: `rm`)           |
-| `gpm adopt <id> [flags]` | Track an already-installed package without reinstalling               |
-| `gpm disown <id>`        | Stop tracking a package without uninstalling it                       |
-| `gpm scan [flags]`       | Bulk-adopt all installed packages into gpm.json                       |
-| `gpm status [flags]`     | Show drift between gpm.json and the lock file                         |
-| `gpm list`               | List packages currently tracked by gpm (from lock file) (alias: `ls`) |
-| `gpm apply [flags]`      | Reconcile system state with gpm.json                                  |
-| `gpm clean [--dry-run]`  | Clear the cache of all detected package managers                      |
-| `gpm edit`               | Open gpm.json in `$EDITOR`                                            |
-| `gpm version`            | Show build version, commit, and date                                  |
-| `gpm help`               | Show help text                                                        |
+| `genv add <id> [flags]`   | Add package to spec and install it now                                |
+| `genv remove <id>`        | Remove package from spec and uninstall it now (alias: `rm`)           |
+| `genv adopt <id> [flags]` | Track an already-installed package without reinstalling               |
+| `genv disown <id>`        | Stop tracking a package without uninstalling it                       |
+| `genv scan [flags]`       | Bulk-adopt all installed packages into genv.json                       |
+| `genv status [flags]`     | Show drift between genv.json and the lock file                         |
+| `genv list`               | List packages currently tracked by genv (from lock file) (alias: `ls`) |
+| `genv apply [flags]`      | Reconcile system state with genv.json                                  |
+| `genv clean [--dry-run]`  | Clear the cache of all detected package managers                      |
+| `genv edit`               | Open genv.json in `$EDITOR`                                            |
+| `genv version`            | Show build version, commit, and date                                  |
+| `genv help`               | Show help text                                                        |
 
-### `gpm add` / `gpm adopt` flags
+### `genv add` / `genv adopt` flags
 
 - `--version <ver>` — version constraint, e.g. `"0.10.*"`
 - `--prefer <mgr>` — preferred manager, e.g. `brew`
 - `--manager <mgr:name,...>` — manager-specific names, e.g. `flatpak:org.mozilla.firefox`
 
-### `gpm apply` flags
+### `genv apply` flags
 
 - `--dry-run` — print the reconcile plan without executing
 - `--strict` — exit with an error if any package cannot be resolved
@@ -32,23 +32,23 @@
 - `--timeout <duration>` — per-subprocess deadline, e.g. `5m` or `30s` (0 = no timeout)
 - `--debug` — emit debug-level structured logs to stderr
 
-### `gpm status` flags
+### `genv status` flags
 
 - `--json` — emit machine-readable JSON to stdout
 - `--debug` — emit debug-level structured logs to stderr
 
-### `gpm scan` flags
+### `genv scan` flags
 
 - `--json` — emit machine-readable JSON to stdout
 - `--debug` — emit debug-level structured logs to stderr
 
-### `gpm clean` flags
+### `genv clean` flags
 
 - `--dry-run` — print the clean commands without executing
 
 ### Common flag
 
-- `--file <path>` — path to gpm.json (default: `$XDG_CONFIG_HOME/gpm/gpm.json` or `~/.config/gpm/gpm.json`)
+- `--file <path>` — path to genv.json (default: `$XDG_CONFIG_HOME/genv/genv.json` or `~/.config/genv/genv.json`)
 
 ---
 
@@ -58,13 +58,13 @@ When `--json` is passed, the command writes a single JSON object to stdout and r
 
 ```bash
 # Parse the plan in CI
-gpm apply --dry-run --json | jq '.data.toInstall[].id'
+genv apply --dry-run --json | jq '.data.toInstall[].id'
 
 # Check status in a script
-gpm status --json | jq '.ok'
+genv status --json | jq '.ok'
 
 # Non-interactive apply in a bootstrap script
-gpm apply --yes --json 2> /dev/null
+genv apply --yes --json 2> /dev/null
 ```
 
 The envelope format:
@@ -78,7 +78,7 @@ The envelope format:
 }
 ```
 
-`ok` is `false` when the command encountered an error or found drift (`gpm status`). Exit codes are unchanged regardless of `--json`.
+`ok` is `false` when the command encountered an error or found drift (`genv status`). Exit codes are unchanged regardless of `--json`.
 
 ---
 
@@ -89,5 +89,5 @@ The envelope format:
 | 0    | Success                                                                          |
 | 1    | Bad arguments or unknown command                                                 |
 | 2    | Filesystem or serialisation error                                                |
-| 3    | `gpm.json` fails schema validation                                               |
-| 4    | Semantic error — also returned by `gpm status` when drift or extra entries exist |
+| 3    | `genv.json` fails schema validation                                               |
+| 4    | Semantic error — also returned by `genv status` when drift or extra entries exist |

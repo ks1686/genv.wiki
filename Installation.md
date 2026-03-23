@@ -8,7 +8,7 @@
 | macOS    | `brew` (formulae + casks), `macports`                                 |
 | Windows  | WSL2 (targets the Linux userland inside WSL2)                         |
 
-`gpm` detects which managers are available on the current host and picks the best one automatically, or uses your preference.
+`genv` detects which managers are available on the current host and picks the best one automatically, or uses your preference.
 
 ---
 
@@ -18,24 +18,24 @@
 
 ```bash
 brew tap ks1686/tap
-brew install gpm
+brew install genv
 ```
 
 ### Linux — Arch / Manjaro
 
 ```bash
-paru -S gpm-bin # or: yay -S gpm-bin
+paru -S genv-bin # or: yay -S genv-bin
 ```
 
 ### Linux — other distros
 
-Download a pre-built binary from [Releases](https://github.com/ks1686/gpm/releases/latest):
+Download a pre-built binary from [Releases](https://github.com/ks1686/genv/releases/latest):
 
 ```bash
 # example for x86-64 Linux
-curl -Lo gpm.tar.gz https://github.com/ks1686/gpm/releases/latest/download/gpm_linux_amd64.tar.gz
-tar -xzf gpm.tar.gz
-sudo mv gpm /usr/local/bin/
+curl -Lo genv.tar.gz https://github.com/ks1686/genv/releases/latest/download/genv_linux_amd64.tar.gz
+tar -xzf genv.tar.gz
+sudo mv genv /usr/local/bin/
 ```
 
 ### Windows (WSL2)
@@ -45,7 +45,7 @@ Use the Linux instructions above inside your WSL2 shell. See the WSL2 install gu
 ### Any platform — Go install
 
 ```bash
-go install github.com/ks1686/gpm@latest
+go install github.com/ks1686/genv@latest
 ```
 
 Requires Go 1.21+. The binary is placed in `$GOPATH/bin`.
@@ -55,7 +55,7 @@ Requires Go 1.21+. The binary is placed in `$GOPATH/bin`.
 Verify the installation:
 
 ```bash
-gpm version
+genv version
 ```
 
 Release binaries are signed with [cosign](https://docs.sigstore.dev/cosign/overview/) using keyless signing. The signature and certificate are attached to every GitHub release alongside `checksums.txt`.

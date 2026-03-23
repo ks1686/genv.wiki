@@ -1,72 +1,72 @@
-# gpm — Global Package Manager
+# genv — Global Environment Manager
 
 Track, sync, and reproduce your software environment across Linux, macOS, and WSL2.
 
 ## What it is
 
-`gpm` is a thin layer on top of your existing package managers. It tracks what you want installed in a single `gpm.json` file, then figures out how to install each package on whatever machine you're on.
+`genv` is a thin layer on top of your existing package managers. It tracks what you want installed in a single `genv.json` file, then figures out how to install each package on whatever machine you're on.
 
-It works like NixOS's declarative model: **you edit the spec file, and `gpm apply` makes reality match it** — installing packages that were added and uninstalling ones that were removed. A `gpm.lock.json` file records what gpm last applied, so it only acts on the delta.
+It works like NixOS's declarative model: **you edit the spec file, and `genv apply` makes reality match it** — installing packages that were added and uninstalling ones that were removed. A `genv.lock.json` file records what genv last applied, so it only acts on the delta.
 
-Move to a new machine? Clone your dotfiles, run `gpm apply`, and you're done.
+Move to a new machine? Clone your dotfiles, run `genv apply`, and you're done.
 
 ## Quick start
 
 ```bash
-# Add packages — each one is tracked in gpm.json and installed immediately
-gpm add git
-gpm add neovim --version "0.10.*"
-gpm add firefox --manager flatpak:org.mozilla.firefox
+# Add packages — each one is tracked in genv.json and installed immediately
+genv add git
+genv add neovim --version "0.10.*"
+genv add firefox --manager flatpak:org.mozilla.firefox
 
 # Bulk-adopt all packages already installed on this machine
-gpm scan
+genv scan
 
 # Adopt a single already-installed package — track it without reinstalling
-gpm adopt ripgrep
+genv adopt ripgrep
 
 # Disown a package — stop tracking it without uninstalling it
-gpm disown ripgrep
+genv disown ripgrep
 
-# Check if gpm.json and the lock file are in sync
-gpm status
+# Check if genv.json and the lock file are in sync
+genv status
 
-# See what is currently tracked by gpm (reads gpm.lock.json)
-gpm list
+# See what is currently tracked by genv (reads genv.lock.json)
+genv list
 
-# Edit gpm.json directly in your $EDITOR
-gpm edit
+# Edit genv.json directly in your $EDITOR
+genv edit
 
 # Reconcile — installs newly added packages, removes deleted ones
-gpm apply --dry-run # preview the delta first
-gpm apply           # apply it (prompts for confirmation)
-gpm apply --yes     # apply without prompting (for CI / scripts)
+genv apply --dry-run # preview the delta first
+genv apply           # apply it (prompts for confirmation)
+genv apply --yes     # apply without prompting (for CI / scripts)
 
 # Machine-readable output for pipelines
-gpm apply --dry-run --json
-gpm status --json
+genv apply --dry-run --json
+genv status --json
 
 # Remove a package — uninstalls it and removes it from the spec
-gpm remove git
+genv remove git
 ```
 
 ## How the declarative model works
 
-`gpm` maintains two files side by side:
+`genv` maintains two files side by side:
 
 | File            | Default location              | Purpose                                                                                             |
 | --------------- | ----------------------------- | --------------------------------------------------------------------------------------------------- |
-| `gpm.json`      | `~/.config/gpm/gpm.json`      | **Desired state** — what you want installed. Edit via `gpm add`/`gpm remove`/`gpm edit`/`gpm scan`. |
-| `gpm.lock.json` | `~/.config/gpm/gpm.lock.json` | **Applied state** — what gpm last installed, via which manager. Auto-managed; do not edit by hand.  |
+| `genv.json`      | `~/.config/genv/genv.json`      | **Desired state** — what you want installed. Edit via `genv add`/`genv remove`/`genv edit`/`genv scan`. |
+| `genv.lock.json` | `~/.config/genv/genv.lock.json` | **Applied state** — what genv last installed, via which manager. Auto-managed; do not edit by hand.  |
 
-When you run `gpm apply`:
+When you run `genv apply`:
 
-1. gpm reads `gpm.json` (desired) and `gpm.lock.json` (last applied).
+1. genv reads `genv.json` (desired) and `genv.lock.json` (last applied).
 2. Packages in desired but not in the lock → **install**.
 3. Packages in the lock but not in desired → **uninstall** (using the manager recorded in the lock, then clean cache).
 4. Packages in both → **skip** (already up to date).
 5. Lock file is updated to reflect what actually succeeded.
 
-## gpm.json format
+## genv.json format
 
 ```json
 {
@@ -94,7 +94,7 @@ When you run `gpm apply`:
 
 **Fields:**
 
-- `id` — canonical name for the package (used by gpm)
+- `id` — canonical name for the package (used by genv)
 - `version` — optional version constraint; omit for latest; supports `"x.y.*"` prefix wildcards
 - `prefer` — optional hint for which manager to use first
 - `managers` — optional map of manager-specific package identifiers (for packages with different names across managers)
