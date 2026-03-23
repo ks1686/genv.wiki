@@ -54,7 +54,7 @@ genv remove git
 `genv` maintains two files side by side:
 
 | File            | Default location              | Purpose                                                                                             |
-| --------------- | ----------------------------- | --------------------------------------------------------------------------------------------------- |
+| ---------------- | ------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `genv.json`      | `~/.config/genv/genv.json`      | **Desired state** — what you want installed. Edit via `genv add`/`genv remove`/`genv edit`/`genv scan`. |
 | `genv.lock.json` | `~/.config/genv/genv.lock.json` | **Applied state** — what genv last installed, via which manager. Auto-managed; do not edit by hand.  |
 

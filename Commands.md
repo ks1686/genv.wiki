@@ -3,7 +3,7 @@
 ## CLI reference
 
 | Command                  | Description                                                           |
-| ------------------------ | --------------------------------------------------------------------- |
+| ------------------------- | --------------------------------------------------------------------- |
 | `genv add <id> [flags]`   | Add package to spec and install it now                                |
 | `genv remove <id>`        | Remove package from spec and uninstall it now (alias: `rm`)           |
 | `genv adopt <id> [flags]` | Track an already-installed package without reinstalling               |
@@ -69,7 +69,7 @@ genv apply --yes --json 2> /dev/null
 
 The envelope format:
 
-```json
+```
 {
   "command": "apply",
   "ok": true,
@@ -88,6 +88,6 @@ The envelope format:
 | ---- | -------------------------------------------------------------------------------- |
 | 0    | Success                                                                          |
 | 1    | Bad arguments or unknown command                                                 |
-| 2    | Filesystem or serialisation error                                                |
+| 2    | Filesystem or serialization error                                                |
 | 3    | `genv.json` fails schema validation                                               |
 | 4    | Semantic error — also returned by `genv status` when drift or extra entries exist |
