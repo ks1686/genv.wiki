@@ -33,7 +33,7 @@ Second stable release of `genv`. Milestones M3, M4, and M5 are complete. All fiv
 
 - macOS `brew` and `macports` adapters validated in the `macos-latest` CI runner.
 - WSL2 detection sanitizes `$PATH` to strip Windows-host binary paths, preventing Windows binaries from shadowing Linux ones.
-- Install guides added for [macOS](docs/macos-install.md) and [WSL2](docs/wsl2-install.md).
+- Install guides added for [macOS](https://github.com/ks1686/genv/blob/main/docs/macos-install.md) and [WSL2](https://github.com/ks1686/genv/blob/main/docs/wsl2-install.md).
 
 ### Internal
 
