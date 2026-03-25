@@ -2,6 +2,75 @@
 
 All notable changes to this project will be documented in this file.
 
+## v2.0.0 - 2026-03-25
+
+Third major release of `genv`. Milestones M8 and M9 are complete. The full environment — packages, shell environment variables, and shell configuration — is now managed as a single declarative spec.
+
+### New: environment variable management (M8)
+
+- **`genv env set <NAME> <value>`** — declare a shell environment variable in `genv.json`.
+- **`genv env unset <NAME>`** — remove a declared variable.
+- **`genv env list`** — show all declared variables with their values.
+- `genv apply` now writes a managed `~/.config/genv/env.sh` fragment and injects a source line into `~/.bashrc` and `~/.zshrc` exactly once.
+- Declared variables are tracked in `genv.lock.json`; `genv status` surfaces drift between the spec and the last applied state.
+- Variables marked `sensitive: true` are redacted in `--json` output and logs.
+- `genv.json` schema upgraded to **v2** (`"schemaVersion": "2"`).
+
+### New: shell configuration management (M9)
+
+- **`genv shell alias set <name> <value> [--shell bash|zsh|fish]`** — declare a shell alias.
+- **`genv shell alias unset <name>`** — remove a declared alias.
+- **`genv shell status`** — diff between declared shell config and the last applied state.
+- **`genv shell edit`** — open `genv.json` in `$EDITOR` to edit the shell block directly.
+- `genv apply` writes a managed `~/.config/genv/shell.sh` fragment; per-shell targeting is respected so bash-only aliases are not emitted for zsh and vice versa.
+- Applied shell config is tracked in the lock file.
+- `genv.json` schema upgraded to **v3** (`"schemaVersion": "3"`).
+
+### New: interactive package search
+
+- `genv add <id>` now searches all available package managers when stdin is a terminal and no `--prefer` or `--manager` flag is given. A numbered list of candidates is presented for disambiguation (e.g. resolving `firefox` to `flatpak:org.mozilla.firefox`).
+- Pass `--no-search` or set `GENV_NO_INTERACTIVE=1` to skip the picker and use the id as-is.
+
+### Shell completions improvements
+
+- bash, zsh, and fish completions now complete manager names and tracked package IDs from the active `--file` path.
+
+---
+
+## v1.0.1 - 2026-03-24
+
+Patch release. No user-facing changes; internal refactor of `upgradeCmd` and `initCmd` to reduce code duplication.
+
+---
+
+## v1.0.0 - 2026-03-24
+
+First stable major release of `genv`. Milestones M6 and M7 are complete. The `--json` output schema is now versioned and stable, and all internal packages meet the ≥80% test coverage gate.
+
+### API stability (M6)
+
+- `--json` output now includes a `"version"` field (currently `"1"`) on every envelope; consumers can check this field to detect schema changes without parsing command output.
+- Formal deprecation policy documented: no breaking changes within a major version; breaking changes require a major bump with a migration guide.
+- Full security audit of all adapter shell invocations — no injection vectors found; all subprocess calls use `exec.Command` with explicit argv slices.
+- Property-based and fuzz tests added for version constraint logic and the resolver.
+- All internal packages reach ≥80% line coverage (`go test -cover`).
+- Resolver + manager detection benchmarked; CI enforces a <200 ms cold-start budget.
+
+### Developer and user experience (M7)
+
+- **`genv completion <shell>`** — print a shell completion script for `bash`, `zsh`, or `fish`.
+- **`genv validate`** — validate `genv.json` against the schema without installing anything; exits 3 on validation errors.
+- **`genv upgrade`** — re-resolve all pinned version constraints and update installed versions in the lock file.
+- **`genv init`** — interactive wizard to create a new `genv.json` from scratch.
+- `genv apply --quiet` / `-q` — suppress plan output; useful alongside `--yes` in scripts.
+- All error messages now include a corrective action or a relevant flag hint.
+
+### Shell completions
+
+- bash, zsh, and fish completion scripts installed via `genv completion <shell>`.
+
+---
+
 ## v0.2.0 - 2026-03-23
 
 Second stable release of `genv`. Milestones M3, M4, and M5 are complete. All five delivery milestones are now done.

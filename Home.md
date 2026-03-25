@@ -27,6 +27,16 @@ genv adopt ripgrep
 # Disown a package — stop tracking it without uninstalling it
 genv disown ripgrep
 
+# Manage shell environment variables
+genv env set EDITOR nvim
+genv env set MY_TOKEN s3cr3t --sensitive
+genv env list
+
+# Manage shell aliases
+genv shell alias set ll "ls -la"
+genv shell alias set gs "git status" --shell zsh
+genv shell status
+
 # Check if genv.json and the lock file are in sync
 genv status
 
@@ -36,7 +46,7 @@ genv list
 # Edit genv.json directly in your $EDITOR
 genv edit
 
-# Reconcile — installs newly added packages, removes deleted ones
+# Reconcile — installs packages, applies env vars and shell aliases
 genv apply --dry-run # preview the delta first
 genv apply           # apply it (prompts for confirmation)
 genv apply --yes     # apply without prompting (for CI / scripts)
@@ -68,33 +78,75 @@ When you run `genv apply`:
 
 ## genv.json format
 
+genv.json supports three schema versions. New files created by `genv add` start at v1 and are automatically upgraded to v2 or v3 when `genv env set` or `genv shell alias set` is first used.
+
+### Schema v1 — packages only
+
 ```json
 {
   "schemaVersion": "1",
   "packages": [
-    {
-      "id": "git"
-    },
-    {
-      "id": "neovim",
-      "version": "0.10.*",
-      "prefer": "brew"
-    },
+    { "id": "git" },
+    { "id": "neovim", "version": "0.10.*", "prefer": "brew" },
     {
       "id": "firefox",
       "managers": {
         "flatpak": "org.mozilla.firefox",
-        "brew": "firefox",
-        "snap": "firefox"
+        "brew": "firefox"
       }
     }
   ]
 }
 ```
 
-**Fields:**
+### Schema v2 — packages + env block
+
+```json
+{
+  "schemaVersion": "2",
+  "packages": [
+    { "id": "git" }
+  ],
+  "env": {
+    "EDITOR": { "value": "nvim" },
+    "MY_TOKEN": { "value": "s3cr3t", "sensitive": true }
+  }
+}
+```
+
+### Schema v3 — packages + env + shell block
+
+```json
+{
+  "schemaVersion": "3",
+  "packages": [
+    { "id": "git" }
+  ],
+  "env": {
+    "EDITOR": { "value": "nvim" }
+  },
+  "shell": {
+    "aliases": {
+      "ll": { "value": "ls -la" },
+      "gs": { "value": "git status", "shell": "zsh" }
+    }
+  }
+}
+```
+
+**Package fields:**
 
 - `id` — canonical name for the package (used by genv)
 - `version` — optional version constraint; omit for latest; supports `"x.y.*"` prefix wildcards
 - `prefer` — optional hint for which manager to use first
-- `managers` — optional map of manager-specific package identifiers (for packages with different names across managers)
+- `managers` — optional map of manager-specific package identifiers
+
+**Env fields:**
+
+- `value` — the variable's value
+- `sensitive` — if `true`, value is redacted in `--json` output and logs
+
+**Shell alias fields:**
+
+- `value` — the alias expansion
+- `shell` — optional target shell (`bash`, `zsh`, or `fish`); omit to apply to all
