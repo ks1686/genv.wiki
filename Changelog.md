@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## v2.0.1 - 2026-03-25
+
+Patch release. Fixes `genv clean` producing spurious `Error reading fd 7` errors on Arch Linux when stale temporary download files are present in `/var/cache/pacman/pkg/`. The pacman adapter now removes these orphaned `download-*` files before running `pacman -Sc`. Comprehensive adapter test coverage added for all `Plan*` commands and search output parsers.
+
+---
+
 ## v2.0.0 - 2026-03-25
 
 Third major release of `genv`. Milestones M8 and M9 are complete. The full environment — packages, shell environment variables, and shell configuration — is now managed as a single declarative spec.
