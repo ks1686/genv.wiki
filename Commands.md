@@ -25,6 +25,12 @@
 | `genv shell alias unset <name>`       | Remove a declared alias                                              |
 | `genv shell status [flags]`           | Show drift between declared shell config and last applied state      |
 | `genv shell edit`                     | Open genv.json in `$EDITOR` to edit the shell block                 |
+| `genv service add <name> --start <cmd> [flags]` | Declare a managed service in genv.json                     |
+| `genv service remove <name>`          | Remove a declared service from genv.json                             |
+| `genv service list`                   | List all declared services (alias: `ls`)                             |
+| `genv service start <name>`           | Start a declared service immediately                                 |
+| `genv service stop <name>`            | Stop a declared service immediately                                  |
+| `genv service status <name>`          | Check whether a declared service is running                          |
 | `genv version`                        | Show build version, commit, and date                                 |
 | `genv help`                           | Show help text                                                       |
 
@@ -61,6 +67,13 @@
 ### `genv shell alias set` flags
 
 - `--shell <bash|zsh|fish>` — target a specific shell; omit to apply to all supported shells
+
+### `genv service add` flags
+
+- `--start <cmd>` — command to start the service (required), e.g. `"node /app/server.js"`
+- `--stop <cmd>` — command to stop the service
+- `--restart <cmd>` — command to reload/restart the service
+- `--status <cmd>` — command to check whether the service is running; exit 0 means running
 
 ### `genv clean` flags
 
@@ -99,6 +112,34 @@ The envelope format:
 ```
 
 `ok` is `false` when the command encountered an error or found drift (`genv status`). Exit codes are unchanged regardless of `--json`.
+
+---
+
+## Service failure semantics
+
+### What happens when a service fails to start
+
+When `genv apply` starts a service and the start command exits non-zero, the failure is reported at the end of the apply output. Other services in the spec continue to be processed — a single failure does not abort the rest of the apply. The lock file is only updated for services that were successfully started or stopped.
+
+When `genv service start <name>` fails, genv exits with code 4 and prints the error. Subprocess stdout and stderr are forwarded directly so the original failure message is always visible.
+
+**Viewing logs after a failure:**
+
+| Platform | Command |
+|----------|---------|
+| Linux (systemd) | `journalctl --user -u genv-<name>.service` |
+| macOS (launchd) | `log show --predicate 'subsystem == "genv"' --last 1h` |
+| Fallback (direct) | Check stderr output from the failed command above |
+
+### Service dependencies
+
+genv does not manage dependencies between services. If service B requires service A to be running first, declare service A's start command so that it completes before B is needed, or use a wrapper script that polls for A's readiness before starting B.
+
+Start/stop ordering during `genv apply` is alphabetical by service name. If order matters, name services accordingly or use the `--start` command of each service to enforce the dependency itself.
+
+### Restart and reload
+
+If a service declares a `restart` command (`--restart <cmd>` in `genv service add`), it is mapped to `ExecReload` in systemd unit files. To trigger a reload, run the restart command directly or use `systemctl --user reload genv-<name>.service` on Linux.
 
 ---
 
