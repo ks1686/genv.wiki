@@ -1,61 +1,52 @@
 # Installation
 
-## Supported platforms and package managers
+Current release: [v4.7.2](https://github.com/ks1686/genv/releases/tag/v4.7.2). Platform walkthroughs live in the repo under `docs/`.
 
-| Platform | Managers                                                              |
-| -------- | --------------------------------------------------------------------- |
-| Linux    | `apt`, `dnf`, `pacman`, `paru`, `yay`, `linuxbrew`, `flatpak`, `snap` |
-| macOS    | `brew` (formulae + casks), `macports`                                 |
-| Windows  | WSL2 (targets the Linux userland inside WSL2)                         |
+| Platform | Install |
+| -------- | ------- |
+| macOS | `brew tap ks1686/tap && brew install --cask genv` |
+| Arch / Manjaro | `paru -S genv` or `yay -S genv` (or `genv-bin`) |
+| Other Linux | GitHub release tarball |
+| Windows | Scoop bucket or GitHub release zip |
+| Source | `go install github.com/ks1686/genv@latest` (Go 1.24+) |
 
-`genv` detects which managers are available on the current host and picks the best one automatically, or uses your preference.
+The cask is `ks1686/tap/genv`, not a Homebrew formula. winget and Chocolatey do not publish the genv binary. Once genv is on `PATH`, it still manages packages through winget, Scoop, and Chocolatey.
 
----
+## Linux x86-64
 
-## Install
-
-### macOS
-
-```bash
-brew tap ks1686/tap
-brew install genv
-```
-
-### Linux — Arch / Manjaro
+The asset name includes the version. Replace `4.7.2` when a newer release is current.
 
 ```bash
-paru -S genv # or: yay -S genv
-```
-
-### Linux — other distros
-
-Download a pre-built binary from [Releases](https://github.com/ks1686/genv/releases/latest):
-
-```bash
-# example for x86-64 Linux
-curl -Lo genv.tar.gz https://github.com/ks1686/genv/releases/latest/download/genv_linux_amd64.tar.gz
+curl -Lo genv.tar.gz https://github.com/ks1686/genv/releases/latest/download/genv_4.7.2_linux_amd64.tar.gz
 tar -xzf genv.tar.gz
 sudo mv genv /usr/local/bin/
+genv version
 ```
 
-### Windows (WSL2)
+## Windows
 
-Use the Linux instructions above inside your WSL2 shell. See the WSL2 install guide for a full walkthrough.
+Scoop, after Scoop itself is installed:
 
-### Any platform — Go install
-
-```bash
-go install github.com/ks1686/genv@latest
+```powershell
+scoop bucket add ks1686 https://github.com/ks1686/scoop-bucket
+scoop install genv
 ```
 
-Requires Go 1.21+. The binary is placed in `$GOPATH/bin`.
+Zip:
 
----
+```powershell
+Invoke-WebRequest -Uri https://github.com/ks1686/genv/releases/latest/download/genv_4.7.2_windows_amd64.zip -OutFile genv.zip
+Expand-Archive genv.zip -DestinationPath .
+```
 
-Verify the installation:
+## WSL2
+
+Use the Linux install inside the distro. Ubuntu-like WSL2 is the `ubuntu` target. Arch-like WSL2 is `wsl-arch`. WSL2 does not inherit native `arch`.
+
+## Verify
 
 ```bash
 genv version
 ```
 
-Release binaries are signed with [cosign](https://docs.sigstore.dev/cosign/overview/) using keyless signing. The signature and certificate are attached to every GitHub release alongside `checksums.txt`.
+Release archives ship cosign-signed checksums. Darwin binaries are Developer ID signed and notarized. See [SECURITY.md](https://github.com/ks1686/genv/blob/main/SECURITY.md).

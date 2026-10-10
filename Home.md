@@ -1,152 +1,41 @@
-# genv — Global Environment Manager
+# genv
 
-Track, sync, and reproduce your software environment across Linux, macOS, and WSL2.
+Track, sync, and reproduce your software environment across macOS, Windows, Arch Linux, Ubuntu-like Linux, and WSL2.
+
+**Current release:** [v4.7.2](https://github.com/ks1686/genv/releases/tag/v4.7.2). Schema **v10** is current (local modules and verified service changes). Schema **v8** portable targets and schema **v9** external releases remain supported.
+
+The repository is the source of truth: [README](https://github.com/ks1686/genv/blob/main/README.md), [SCHEMA](https://github.com/ks1686/genv/blob/main/SCHEMA.md), [CHANGELOG](https://github.com/ks1686/genv/blob/main/CHANGELOG.md). This wiki is a short map of that state.
 
 ## What it is
 
-`genv` is a thin layer on top of your existing package managers. It tracks what you want installed in a single `genv.json` file, then figures out how to install each package on whatever machine you're on.
+`genv` is a thin layer over the package managers you already use. Desired state lives in one git-friendly `genv.json`. Applied state lives in a machine-local `genv.lock.json`. Run `genv apply` and the machine matches the spec.
 
-It works like NixOS's declarative model: **you edit the spec file, and `genv apply` makes reality match it** — installing packages that were added and uninstalling ones that were removed. A `genv.lock.json` file records what genv last applied, so it only acts on the delta.
-
-Move to a new machine? Clone your dotfiles, run `genv apply`, and you're done.
+Do not commit the lock. It records the target, OS, and manager that last applied on that machine.
 
 ## Quick start
 
 ```bash
-# Add packages — each one is tracked in genv.json and installed immediately
+genv init
 genv add git
 genv add neovim --version "0.10.*"
-genv add firefox --manager flatpak:org.mozilla.firefox
-
-# Bulk-adopt all packages already installed on this machine
 genv scan
-
-# Adopt a single already-installed package — track it without reinstalling
-genv adopt ripgrep
-
-# Disown a package — stop tracking it without uninstalling it
-genv disown ripgrep
-
-# Manage shell environment variables
-genv env set EDITOR nvim
-genv env set MY_TOKEN s3cr3t --sensitive
-genv env list
-
-# Manage shell aliases
-genv shell alias set ll "ls -la"
-genv shell alias set gs "git status" --shell zsh
-genv shell status
-
-# Check if genv.json and the lock file are in sync
 genv status
-
-# See what is currently tracked by genv (reads genv.lock.json)
-genv list
-
-# Edit genv.json directly in your $EDITOR
-genv edit
-
-# Reconcile — installs packages, applies env vars and shell aliases
-genv apply --dry-run # preview the delta first
-genv apply           # apply it (prompts for confirmation)
-genv apply --yes     # apply without prompting (for CI / scripts)
-
-# Machine-readable output for pipelines
-genv apply --dry-run --json
-genv status --json
-
-# Remove a package — uninstalls it and removes it from the spec
-genv remove git
+genv apply --dry-run
+genv apply --yes
 ```
 
-## How the declarative model works
+Move an older spec onto portable targets with `genv migrate --write`. `genv export --target ubuntu --out ./u` writes a single-target snapshot. `genv map --target arch` prints manager suggestions and does not edit the spec.
 
-`genv` maintains two files side by side:
+## Schema, short version
 
-| File            | Default location              | Purpose                                                                                             |
-| ---------------- | ------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `genv.json`      | `~/.config/genv/genv.json`      | **Desired state** — what you want installed. Edit via `genv add`/`genv remove`/`genv edit`/`genv scan`. |
-| `genv.lock.json` | `~/.config/genv/genv.lock.json` | **Applied state** — what genv last installed, via which manager. Auto-managed; do not edit by hand.  |
+- **v8** puts shared desired state in `defaults` and OS-specific state in `targets.*` (`macos`, `windows`, `arch`, `ubuntu`, `wsl-arch`, optional `linux`). Top-level `packages` and per-record `host` are invalid. New empty specs are v8 unless you opt into a newer version.
+- **v9** adds managed external releases.
+- **v10** adds local module composition and dependency-aware service changes, including `genv service restart`.
 
-When you run `genv apply`:
+`genv migrate` converts v1–v7 specs to v8. It refuses v10.
 
-1. genv reads `genv.json` (desired) and `genv.lock.json` (last applied).
-2. Packages in desired but not in the lock → **install**.
-3. Packages in the lock but not in desired → **uninstall** (using the manager recorded in the lock, then clean cache).
-4. Packages in both → **skip** (already up to date).
-5. Lock file is updated to reflect what actually succeeded.
+## Services and clean
 
-## genv.json format
+`genv service restart <name>` restarts one declared service through brew, launchd, systemd, a declared restart command, or stop-then-start. It refuses scheduled tasks and raw services that have no stop or restart command. Schema v10 dependencies are checked and are not restarted as a side effect.
 
-genv.json supports three schema versions. New files created by `genv add` start at v1 and are automatically upgraded to v2 or v3 when `genv env set` or `genv shell alias set` is first used.
-
-### Schema v1 — packages only
-
-```json
-{
-  "schemaVersion": "1",
-  "packages": [
-    { "id": "git" },
-    { "id": "neovim", "version": "0.10.*", "prefer": "brew" },
-    {
-      "id": "firefox",
-      "managers": {
-        "flatpak": "org.mozilla.firefox",
-        "brew": "firefox"
-      }
-    }
-  ]
-}
-```
-
-### Schema v2 — packages + env block
-
-```json
-{
-  "schemaVersion": "2",
-  "packages": [
-    { "id": "git" }
-  ],
-  "env": {
-    "EDITOR": { "value": "nvim" },
-    "MY_TOKEN": { "value": "s3cr3t", "sensitive": true }
-  }
-}
-```
-
-### Schema v3 — packages + env + shell block
-
-```json
-{
-  "schemaVersion": "3",
-  "packages": [
-    { "id": "git" }
-  ],
-  "env": {
-    "EDITOR": { "value": "nvim" }
-  },
-  "shell": {
-    "aliases": {
-      "ll": { "value": "ls -la" },
-      "gs": { "value": "git status", "shell": "zsh" }
-    }
-  }
-}
-```
-
-**Package fields:**
-
-- `id` — canonical name for the package (used by genv)
-- `version` — optional version constraint; omit for latest; supports `"x.y.*"` prefix wildcards
-- `prefer` — optional hint for which manager to use first
-- `managers` — optional map of manager-specific package identifiers
-
-**Env fields:**
-
-- `value` — the variable's value
-- `sensitive` — if `true`, value is redacted in `--json` output and logs
-
-**Shell alias fields:**
-
-- `value` — the alias expansion
-- `shell` — optional target shell (`bash`, `zsh`, or `fish`); omit to apply to all
+`genv clean` clears detected manager caches. A busy uv cache is skipped after one second unless `UV_LOCK_TIMEOUT` is already set. An empty pip cache is not a failure.

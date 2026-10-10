@@ -1,5 +1,10 @@
 # API Stability, Deprecation Policy, and Security
 
+Two different version numbers show up in genv:
+
+- **Spec schema** (`schemaVersion` in `genv.json`) is at **v10** as of release v4.7.2. v8 and v9 specs still load. See [SCHEMA.md](https://github.com/ks1686/genv/blob/main/SCHEMA.md).
+- **JSON command envelope** (`--json` stdout) is a separate contract. Its `version` field is still `"1"`, described below.
+
 ## JSON Output Schema (`--json`)
 
 All commands that accept `--json` emit a versioned envelope on stdout:
